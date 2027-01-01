@@ -12,6 +12,7 @@ export default class BraftFinderView extends React.Component {
 
   static defaultProps = {
     accepts: defaultAccepts,
+    parseExternalName: true,
     externals: {
       image: true,
       video: true,
@@ -99,7 +100,7 @@ export default class BraftFinderView extends React.Component {
 
   render () {
 
-    const { language, externals } = this.props
+    const { language, externals, parseExternalName } = this.props
     const { items, draging, confirmable, fileAccept, external, showExternalForm, allowExternal } = this.state
 
     return (
@@ -131,7 +132,7 @@ export default class BraftFinderView extends React.Component {
               <div className="bf-external-form">
                 <div className="bf-external-input">
                   <div>
-                    <input onKeyDown={this.confirmAddExternal} value={external.url} onChange={this.inputExternal} placeholder={language.externalInputPlaceHolder}/>
+                    <input onKeyDown={this.confirmAddExternal} value={external.url} onChange={this.inputExternal} placeholder={parseExternalName ? language.externalInputPlaceHolder : language.addExternalSource}/>
                   </div>
                   <button type="button" onClick={this.confirmAddExternal} disabled={!external.url.trim().length}>{language.confirm}</button>
                 </div>
@@ -141,7 +142,7 @@ export default class BraftFinderView extends React.Component {
                   {externals.video ? <button type="button" onClick={this.switchExternalType} data-type="VIDEO">{language.video}</button> : null}
                   {externals.embed ? <button type="button" onClick={this.switchExternalType} data-type="EMBED">{language.embed}</button> : null}
                 </div>
-                <span className="bf-external-tip">{language.externalInputTip}</span>
+                {parseExternalName && <span className="bf-external-tip">{language.externalInputTip}</span>}
               </div>
             </div>
           ) : null}
@@ -407,9 +408,9 @@ export default class BraftFinderView extends React.Component {
     if (event.target.nodeName.toLowerCase() === 'button' || event.keyCode === 13) {
 
       let { url, type } = this.state.external
-      url = url.split('|')
-      let name = url.length > 1 ? url[0] : this.props.language.unnamedItem
-      url = url.length > 1 ? url[1] : url[0]
+      const separator = this.props.parseExternalName ? url.indexOf('|') : -1
+      const name = separator === -1 ? this.props.language.unnamedItem : url.slice(0, separator)
+      if (separator !== -1) url = url.slice(separator + 1)
       let thumbnail = type === 'IMAGE' ? url : null
 
       this.controller.addItems([{
